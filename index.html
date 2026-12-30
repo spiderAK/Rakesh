@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advocate</title>
+<style>
+:root{--navy:#14233b;--gold:#b08d46;--bg:#faf8f3;--ink:#222}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.25}
+nav{position:sticky;top:0;background:var(--navy);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;z-index:2}
+nav b{color:#fff;font-family:Georgia,serif}nav a{color:#ddd;text-decoration:none;margin-right:12px;font-size:14px}
+header{background:var(--navy);color:#fff;text-align:center;padding:48px 16px}
+header img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin-bottom:14px}
+header p{color:#d8c08a}
+.btn{display:inline-block;margin:16px 4px 0;padding:10px 20px;border:1px solid var(--gold);border-radius:4px;color:#fff;background:transparent;text-decoration:none;cursor:pointer;font-size:15px}
+.btn.fill{background:var(--gold)}
+section{max-width:960px;margin:auto;padding:40px 16px}
+h2{color:var(--navy);border-bottom:2px solid var(--gold);display:inline-block;margin-bottom:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid #e6e0d0;border-top:3px solid var(--gold);border-radius:4px;padding:18px}
+dl div{padding:8px 0;border-bottom:1px solid #e6e0d0}dt{font-size:12px;color:#777;text-transform:uppercase}
+details{background:#fff;border:1px solid #e6e0d0;padding:12px 16px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+footer{background:var(--navy);color:#bbb;text-align:center;padding:24px 16px;font-size:13px}
+#gate{position:fixed;inset:0;background:rgba(10,18,32,.95);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#gate>div{background:#fff;max-width:520px;padding:24px;border-radius:6px;max-height:90vh;overflow:auto}
+#note{background:#fff3cd;padding:10px 16px;text-align:center;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="gate"><div>
+<h3>Disclaimer</h3>
+<p style="margin:12px 0">The Bar Council of India does not permit advocates to advertise or solicit work. By clicking "I Agree", you confirm that you are seeking information of your own accord and that there has been no solicitation or inducement of any kind. The content here is for information only, is not legal advice, and does not create an advocate-client relationship.</p>
+<button class="btn fill" id="agree">I Agree</button>
+</div></div>
+
+<div id="note" hidden></div>
+<nav><b data-f="name">Advocate Name</b><div><a href="#about">About</a><a href="#areas" id="navAreas">Practice Areas</a><a href="#faqs" id="navFaq">FAQ</a><a href="#contact">Contact</a></div></nav>
+<header>
+<img id="photo" alt="" hidden>
+<h1 data-f="name">Advocate Name</h1>
+<p data-f="title">Advocate</p>
+<p data-f="court"></p>
+<a class="btn fill" id="call" hidden>Call</a><a class="btn" id="wa" target="_blank" rel="noopener" hidden>WhatsApp</a>
+</header>
+<section id="about"><h2>About</h2><p data-f="about" style="white-space:pre-line"></p><dl id="info"></dl></section>
+<section id="areas" hidden><h2>Practice Areas</h2><div class="grid" id="areaList"></div></section>
+<section id="faqs" hidden><h2>Frequently Asked Questions</h2><div id="faqList"></div></section>
+<section id="contact"><h2>Contact</h2><dl id="contactList"></dl><a class="btn fill" id="map" target="_blank" rel="noopener" hidden>Open in Google Maps</a></section>
+<footer>&copy; <span id="year"></span> <span data-f="name">Advocate</span>. Information only, not legal advice.</footer>
+
+<script>
+// ===== YAHAN APNI GOOGLE SHEET KA URL PASTE KAREIN =====
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/1_FvPOTMIF9nfV0uSJ9EV_Pid7H2ugertoONRme6epng/edit";
+// ======================================================
+
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+try { if (sessionStorage.getItem("agreed")) $("gate").hidden = true; } catch (e) {}
+$("agree").onclick = () => { $("gate").hidden = true; try { sessionStorage.setItem("agreed", "1"); } catch (e) {} };
+
+function note(t) { $("note").textContent = t; $("note").hidden = false; }
+
+// Google Sheet ka ek tab padhta hai
+let n = 0;
+function readTab(id, tab, needed) {
+  return new Promise((ok, fail) => {
+    const cb = "gs" + (++n), s = document.createElement("script");
+    const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+    const timer = setTimeout(() => { done(); fail(tab); }, 10000);
+    window[cb] = res => {
+      done();
+      if (res.status === "error") return fail(tab);
+      const cols = res.table.cols.map(c => (c.label || "").trim().toLowerCase());
+      // galat tab naam par Google pehla tab bhej deta hai, isliye headings check
+      if (!needed.every(h => cols.includes(h))) return fail(tab);
+      ok(res.table.rows.map(r => Object.fromEntries(cols.map((h, i) => {
+        const c = r.c[i];
+        return [h, c && c.v != null ? String(c.f ?? c.v).trim() : ""];
+      }))));
+    };
+    s.onerror = () => { done(); fail(tab); };
+    s.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&sheet=${encodeURIComponent(tab)}&tqx=out:json;responseHandler:${cb}&t=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+
+function el(tag, text, parent) { const e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e; }
+const shown = r => r.show.toLowerCase() === "yes";
+
+function showDetails(rows) {
+  const d = Object.fromEntries(rows.map(r => [r.field.toLowerCase(), r.value]));
+  document.querySelectorAll("[data-f]").forEach(e => { e.textContent = d[e.dataset.f] || (e.dataset.f === "name" ? "Advocate Name" : ""); });
+  if (d.name) document.title = d.name + " | Advocate";
+  const list = (box, pairs) => { $(box).replaceChildren(); pairs.forEach(([label, key]) => {
+    if (!d[key]) return; const w = el("div", "", $(box)); el("dt", label, w); el("dd", d[key], w); }); };
+  list("info", [["Enrollment No.", "enrollment"], ["Qualification", "qualification"], ["Experience", "experience"], ["Court", "court"], ["Languages", "languages"]]);
+  list("contactList", [["Phone", "phone"], ["Email", "email"], ["Office Address", "address"], ["Office Hours", "hours"]]);
+  const link = (id, href) => { $(id).hidden = !href; if (href) $(id).href = href; };
+  const digits = v => (v || "").replace(/\D/g, "");
+  let w = digits(d.whatsapp); if (w.length === 10) w = "91" + w;
+  let ph = digits(d.phone); if (ph.length === 10) ph = "91" + ph;
+  link("call", ph && "tel:+" + ph);
+  link("wa", w && "https://wa.me/" + w);
+  link("map", d.address && "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.address));
+  const p = d.photo || "", m = p.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  $("photo").hidden = !p;
+  if (p) $("photo").src = m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400` : p;
+}
+
+function showAreas(rows) {
+  const r = rows.filter(x => shown(x) && x.title);
+  $("areas").hidden = $("navAreas").hidden = !r.length;
+  $("areaList").replaceChildren();
+  r.forEach(x => { const c = el("div", "", $("areaList")); c.className = "card"; el("h3", x.title, c); el("p", x.description, c); });
+}
+
+function showFaqs(rows) {
+  const r = rows.filter(x => shown(x) && x.question && x.answer);
+  $("faqs").hidden = $("navFaq").hidden = !r.length;
+  $("faqList").replaceChildren();
+  r.forEach(x => { const c = el("details", "", $("faqList")); el("summary", x.question, c); el("p", x.answer, c); });
+}
+
+showAreas([]); showFaqs([]);
+const id = (SHEET_URL.match(/\/d\/([\w-]+)/) || [])[1];
+if (!id) note("Sheet abhi connect nahi hai. index.html me SHEET_URL paste karein.");
+else [["Details", ["field", "value"], showDetails],
+      ["Areas", ["title", "description", "show"], showAreas],
+      ["FAQ", ["question", "answer", "show"], showFaqs]]
+  .forEach(([tab, cols, fn]) => readTab(id, tab, cols).then(fn)
+    .catch(() => note(`"${tab}" tab load nahi hua. Sheet ki sharing aur tab ka naam check karein.`)));
+</script>
+</body>
+</html>
