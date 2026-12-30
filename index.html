@@ -22,9 +22,23 @@ h2{color:var(--navy);border-bottom:2px solid var(--gold);display:inline-block;ma
 dl div{padding:8px 0;border-bottom:1px solid #e6e0d0}dt{font-size:12px;color:#777;text-transform:uppercase}
 details{background:#fff;border:1px solid #e6e0d0;padding:12px 16px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}
 footer{background:var(--navy);color:#bbb;text-align:center;padding:24px 16px;font-size:13px}
+#note{background:#fff3cd;padding:10px 16px;text-align:center;font-size:14px}
 #gate{position:fixed;inset:0;background:rgba(10,18,32,.95);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 #gate>div{background:#fff;max-width:520px;padding:24px;border-radius:6px;max-height:90vh;overflow:auto}
-#note{background:#fff3cd;padding:10px 16px;text-align:center;font-size:14px}
+.top{background:#0c1729;color:#ccc;font-size:13px;padding:6px 16px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center}.top a{color:#ccc;text-decoration:none}
+nav{align-items:center}#menuBtn{display:none;background:none;border:1px solid var(--gold);color:#fff;border-radius:4px;padding:4px 10px;font-size:18px;cursor:pointer}
+#menu{display:flex;gap:18px;align-items:center}#menu a{margin:0}
+.drop{position:relative}#sub{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:230px;box-shadow:0 8px 24px #0003}
+.drop:hover #sub,.drop:focus-within #sub{display:block}#menu #sub a{display:block;color:var(--navy);padding:8px 14px}
+@media(max-width:760px){#menuBtn{display:block}#menu{display:none;width:100%;flex-direction:column;align-items:flex-start;gap:10px}#menu.open{display:flex}#menu #sub{display:none}}
+header{background:linear-gradient(135deg,#14233b,#25406b);padding:72px 16px}header h1{font-size:clamp(30px,6vw,52px)}
+.center{text-align:center}.num{display:inline-block;width:40px;height:40px;line-height:40px;border-radius:50%;background:var(--navy);color:var(--gold);text-align:center;font-weight:700;margin-bottom:8px}
+.card a{color:var(--gold);font-weight:600;font-size:14px}
+form{display:grid;gap:10px;max-width:560px;margin:auto;text-align:left}input,textarea,select{font:inherit;padding:11px;border:1px solid #ccc;border-radius:4px;width:100%;background:#fff}
+form .btn{margin:0;color:#fff}
+iframe{width:100%;height:300px;border:0;margin-top:18px}
+#float{position:fixed;right:16px;bottom:16px;background:#25d366;color:#fff;padding:12px 18px;border-radius:30px;text-decoration:none;font-weight:700;box-shadow:0 4px 14px #0004;z-index:3}
+footer{padding-bottom:80px}footer a{color:#d8c08a}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -36,19 +50,26 @@ footer{background:var(--navy);color:#bbb;text-align:center;padding:24px 16px;fon
 </div></div>
 
 <div id="note" hidden></div>
-<nav><b data-f="name">Advocate Name</b><div><a href="#about">About</a><a href="#areas" id="navAreas">Practice Areas</a><a href="#faqs" id="navFaq">FAQ</a><a href="#contact">Contact</a></div></nav>
-<header>
+<div class="top"><a id="topPhone" hidden></a><a id="topMail" hidden></a></div>
+<nav><b data-f="name">Advocate Name</b><button id="menuBtn" aria-label="Menu">&#9776;</button>
+<div id="menu"><a href="#home">Home</a><a href="#about">About Us</a><div class="drop" id="navAreas"><a href="#areas">Our Expertise &#9662;</a><div id="sub"></div></div><a href="#process">How We Work</a><a href="#blog" id="navBlog">Blog</a><a href="#faqs" id="navFaq">FAQ</a><a href="#appointment">Appointment</a><a href="#contact">Contact Us</a></div></nav>
+<header id="home">
 <img id="photo" alt="" hidden>
 <h1 data-f="name">Advocate Name</h1>
 <p data-f="title">Advocate</p>
 <p data-f="court"></p>
-<a class="btn fill" id="call" hidden>Call</a><a class="btn" id="wa" target="_blank" rel="noopener" hidden>WhatsApp</a>
+<a class="btn fill" href="#areas" id="explore">Explore Our Expertise</a><a class="btn" href="#appointment">Get Appointment</a><br><a class="btn fill" id="call" hidden>Call</a><a class="btn" id="wa" target="_blank" rel="noopener" hidden>WhatsApp</a>
 </header>
-<section id="about"><h2>About</h2><p data-f="about" style="white-space:pre-line"></p><dl id="info"></dl></section>
-<section id="areas" hidden><h2>Practice Areas</h2><div class="grid" id="areaList"></div></section>
+<section id="about"><h2>About Us</h2><p data-f="about" style="white-space:pre-line"></p><dl id="info"></dl></section>
+<section id="areas" hidden><h2>Our Expertise</h2><div class="grid" id="areaList"></div></section>
+<section id="process"><h2>The Way We Work</h2><div class="grid"><div class="card"><span class="num">1</span><h3>Consultation</h3><p>Share the facts of your matter and your questions.</p></div><div class="card"><span class="num">2</span><h3>Case Evaluation</h3><p>Documents are reviewed and legal options explained.</p></div><div class="card"><span class="num">3</span><h3>Representation</h3><p>Drafting, filing and appearance before the court.</p></div><div class="card"><span class="num">4</span><h3>Follow-up</h3><p>Updates on hearings and next steps.</p></div></div></section>
+<section id="blog" hidden><h2>Blog</h2><div class="grid" id="blogList"></div></section>
 <section id="faqs" hidden><h2>Frequently Asked Questions</h2><div id="faqList"></div></section>
-<section id="contact"><h2>Contact</h2><dl id="contactList"></dl><a class="btn fill" id="map" target="_blank" rel="noopener" hidden>Open in Google Maps</a></section>
-<footer>&copy; <span id="year"></span> <span data-f="name">Advocate</span>. Information only, not legal advice.</footer>
+<section id="appointment" class="center"><h2>Book an Appointment</h2>
+<form id="form"><input name="n" placeholder="Your name" aria-label="Your name" required><input name="p" type="tel" placeholder="Phone number" aria-label="Phone number" required><input name="e" type="email" placeholder="Email (optional)" aria-label="Email"><select name="s" id="subject" aria-label="Subject"><option>General enquiry</option></select><textarea name="m" rows="4" placeholder="Your query" aria-label="Your query" required></textarea><button class="btn fill">Send on WhatsApp</button></form><iframe id="gform" title="Enquiry form" loading="lazy" style="height:700px;max-width:640px" hidden></iframe></section>
+<section id="contact"><h2>Contact</h2><dl id="contactList"></dl><a class="btn fill" id="map" target="_blank" rel="noopener" hidden>Open in Google Maps</a><iframe id="frame" title="Office location" loading="lazy" hidden></iframe></section>
+<a id="float" target="_blank" rel="noopener" hidden>WhatsApp</a>
+<footer>&copy; <span id="year"></span> Rakesh Tiwari<br>Developed by <a href="https://ak-aman.netlify.app" target="_blank" rel="noopener">Aman Srivastava</a><br><br>Information only, not legal advice.</footer>
 
 <script>
 // ===== YAHAN APNI GOOGLE SHEET KA URL PASTE KAREIN =====
@@ -89,6 +110,16 @@ function readTab(id, tab, needed) {
 function el(tag, text, parent) { const e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e; }
 const shown = r => r.show.toLowerCase() === "yes";
 
+let wa = "";
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (!wa) return alert("WhatsApp number is not available. Please call the office.");
+  const f = Object.fromEntries(new FormData(e.target));
+  window.open(`https://wa.me/${wa}?text=` + encodeURIComponent(`Appointment request\nName: ${f.n}\nPhone: ${f.p}\nEmail: ${f.e}\nSubject: ${f.s}\nQuery: ${f.m}`), "_blank");
+};
+$("menuBtn").onclick = () => $("menu").classList.toggle("open");
+$("menu").onclick = e => { if (e.target.tagName === "A") $("menu").classList.remove("open"); };
+
 function showDetails(rows) {
   const d = Object.fromEntries(rows.map(r => [r.field.toLowerCase(), r.value]));
   document.querySelectorAll("[data-f]").forEach(e => { e.textContent = d[e.dataset.f] || (e.dataset.f === "name" ? "Advocate Name" : ""); });
@@ -103,6 +134,15 @@ function showDetails(rows) {
   let ph = digits(d.phone); if (ph.length === 10) ph = "91" + ph;
   link("call", ph && "tel:+" + ph);
   link("wa", w && "https://wa.me/" + w);
+  link("float", w && "https://wa.me/" + w + "?text=" + encodeURIComponent("Hello, I am contacting you from your website."));
+  link("topPhone", ph && "tel:+" + ph); $("topPhone").textContent = "+" + ph;
+  link("topMail", d.email && "mailto:" + d.email); $("topMail").textContent = d.email || "";
+  wa = w;
+  const gf = /^https:\/\/docs\.google\.com\/forms\//.test(d.form || "") ? d.form.split("?")[0] : "";
+  $("form").hidden = !!gf; $("gform").hidden = !gf;
+  if (gf) $("gform").src = gf + "?embedded=true";
+  $("frame").hidden = !d.address;
+  if (d.address) $("frame").src = "https://maps.google.com/maps?output=embed&q=" + encodeURIComponent(d.address);
   link("map", d.address && "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.address));
   const p = d.photo || "", m = p.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
   $("photo").hidden = !p;
@@ -111,9 +151,22 @@ function showDetails(rows) {
 
 function showAreas(rows) {
   const r = rows.filter(x => shown(x) && x.title);
-  $("areas").hidden = $("navAreas").hidden = !r.length;
+  $("areas").hidden = $("navAreas").hidden = $("explore").hidden = !r.length;
+  $("sub").replaceChildren(); $("subject").length = 1;
+  r.forEach(x => { el("a", x.title, $("sub")).href = "#areas"; el("option", x.title, $("subject")); });
   $("areaList").replaceChildren();
-  r.forEach(x => { const c = el("div", "", $("areaList")); c.className = "card"; el("h3", x.title, c); el("p", x.description, c); });
+  r.forEach(x => { const c = el("div", "", $("areaList")); c.className = "card"; el("h3", x.title, c); el("p", x.description, c); const a = el("a", "Enquire \u2192", c); a.href = "#appointment"; a.onclick = () => { $("subject").value = x.title; }; });
+}
+
+function showBlog(rows) {
+  const r = rows.filter(x => shown(x) && x.title);
+  $("blog").hidden = $("navBlog").hidden = !r.length;
+  $("blogList").replaceChildren();
+  r.reverse().forEach(x => { // sheet me sabse neeche wali post sabse pehle
+    const c = el("div", "", $("blogList")); c.className = "card";
+    el("small", x.date, c); el("h3", x.title, c); el("p", x.summary, c);
+    if (x.content) { const d = el("details", "", c); el("summary", "Read More", d); el("p", x.content, d).style.whiteSpace = "pre-line"; }
+  });
 }
 
 function showFaqs(rows) {
@@ -123,12 +176,13 @@ function showFaqs(rows) {
   r.forEach(x => { const c = el("details", "", $("faqList")); el("summary", x.question, c); el("p", x.answer, c); });
 }
 
-showAreas([]); showFaqs([]);
+showAreas([]); showBlog([]); showFaqs([]);
 const id = (SHEET_URL.match(/\/d\/([\w-]+)/) || [])[1];
 if (!id) note("Sheet abhi connect nahi hai. index.html me SHEET_URL paste karein.");
 else [["Details", ["field", "value"], showDetails],
       ["Areas", ["title", "description", "show"], showAreas],
-      ["FAQ", ["question", "answer", "show"], showFaqs]]
+      ["FAQ", ["question", "answer", "show"], showFaqs],
+      ["Blog", ["title", "date", "summary", "content", "show"], showBlog]]
   .forEach(([tab, cols, fn]) => readTab(id, tab, cols).then(fn)
     .catch(() => note(`"${tab}" tab load nahi hua. Sheet ki sharing aur tab ka naam check karein.`)));
 </script>
